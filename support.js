@@ -183,12 +183,12 @@
   var m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);
   // Cloudflare Pages (şirket içi, e-posta kontrollü yayın): kaynak proje sabit
   var CF = /\.pages\.dev$/i.test(location.hostname) || window.DC_REPO;
-  if (!m && CF) m = [location.hostname, 'AkyapiPlanlama'];
+  if (!m && CF) m = [location.hostname, 'duranumayplanlama'];
   if (/[?&]duzenle\b/.test(location.search)) { try { _set.call(LS, 'dc_edit', '1'); } catch (e) {} }
   var VIEWER = !!m && !(function () { try { return _get.call(LS, 'gh_token') || _get.call(LS, 'dc_edit'); } catch (e) { return false; } })();
   window.__dcViewer = VIEWER; // görüntüleme modunda 4D'de döşeme seçimi kapalı
   if (VIEWER) { var vs = document.createElement('style'); vs.textContent = 'label:has(input[type=file]){display:none!important}'; document.head.appendChild(vs); }
-  var REPO = m ? (CF ? { owner: 'AkyapiPlanlama', name: 'dudullu-rapor' } : { owner: m[1], name: (location.pathname.split('/')[1] || '') }) : null;
+  var REPO = m ? (CF ? { owner: 'duranumayplanlama', name: 'dudullu-rapor' } : { owner: m[1], name: (location.pathname.split('/')[1] || '') }) : null;
   function token() { try { return _get.call(LS, 'gh_token') || ''; } catch (e) { return ''; } }
   P.getItem = function (k) { if (this === LS && SHARED.test(k) && Object.prototype.hasOwnProperty.call(STORE, k)) return STORE[k]; return _get.call(this, k); };
   P.setItem = function (k, v) {
