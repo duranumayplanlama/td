@@ -240,7 +240,7 @@ void main(){
     bool ax = abs(vN.x) > abs(vN.y); float sp = ax ? vXY.y : vXY.x;
     float m = floor(sp / 1.6) + (ax ? 1000.0 : 0.0); float fm = fract(sp / 1.6); float r = hh(m);
     if (fm < 0.06 || fm > 0.94) col = white;
-    else if (r < 0.30) col = glass;
+    else if (r < 0.30) { float fh = mod(h, 3.5); col = (fh > 0.8 && fh < 3.25) ? glass : white; } // pencere: her katta beyaz çerçeveli
     else if (r < 0.50) col = orange;
     else if (r < 0.63) col = yellow;
     else if (r < 0.80) col = grey;
