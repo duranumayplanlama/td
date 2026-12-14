@@ -215,11 +215,33 @@ function tlQs() {
   return out;
 }
 function tlFmt(t) { const d = new Date(t); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); }
+// ---- cephe kaplaması: kat döşemelerinin dış çevresinden türetildi (zemin kat, 1. normal kat, çatı korkuluğu) ----
+const KV_FAC = [{"L":6,"b":2,"z0":26.71,"z1":33.71,"p":[[278.5,98.5],[278.5,232.5],[277.5,233.5],[277.5,237.0],[276.5,238.0],[217.5,238.0],[216.5,237.0],[216.5,233.5],[215.5,232.5],[215.5,219.0],[216.5,218.25],[216.5,207.75],[215.5,207.0],[215.5,98.5]]},{"L":6,"b":1,"z0":26.71,"z1":33.71,"p":[[88.25,87.75],[88.75,92.0],[89.75,93.0],[92.5,93.0],[93.5,92.0],[93.5,88.25],[136.0,87.75],[136.0,196.25],[135.0,198.0],[135.0,206.5],[136.0,208.25],[136.0,258.5],[135.0,259.5],[135.0,264.25],[74.0,264.25],[74.0,259.5],[73.0,258.5],[73.0,87.75]]},{"L":6,"b":0,"z0":26.71,"z1":33.71,"p":[[21.5,39.5],[35.5,35.75],[36.75,34.75],[76.25,25.25],[78.0,24.0],[87.5,22.25],[93.5,20.0],[109.25,16.5],[117.0,13.75],[120.25,13.75],[140.25,7.75],[144.0,7.75],[148.0,6.25],[161.5,3.5],[169.0,3.5],[172.75,2.5],[203.75,2.25],[214.5,3.25],[217.0,4.5],[226.75,5.0],[228.75,6.0],[243.0,7.25],[255.25,10.75],[264.25,12.25],[265.5,13.25],[280.25,16.25],[281.5,17.25],[296.25,20.25],[297.75,21.5],[307.25,25.0],[309.0,25.0],[315.25,28.0],[316.25,29.25],[339.75,42.0],[345.0,46.25],[361.25,55.75],[364.0,58.25],[348.5,82.5],[254.5,82.5],[253.5,81.5],[240.5,81.5],[239.5,82.5],[216.5,82.5],[215.5,81.5],[177.5,81.5],[176.5,82.5],[159.5,82.5],[158.5,81.5],[145.5,81.5],[144.5,82.5],[60.75,82.5],[49.75,75.0],[49.5,73.5],[9.0,44.25]]},{"L":8,"b":2,"z0":33.71,"z1":39.0,"p":[[276.5,98.5],[277.5,99.5],[277.5,232.5],[215.5,232.5],[215.5,219.0],[217.5,218.0],[217.5,208.0],[215.5,207.0],[215.5,98.5]]},{"L":8,"b":1,"z0":33.71,"z1":39.0,"p":[[88.25,87.75],[88.75,92.0],[89.75,93.0],[92.25,93.0],[93.25,92.0],[93.5,88.25],[136.0,87.75],[136.0,196.25],[135.0,197.25],[135.0,207.5],[136.0,208.25],[136.0,258.5],[73.0,258.5],[73.0,87.75]]},{"L":8,"b":0,"z0":33.71,"z1":39.0,"p":[[70.5,56.5],[71.5,55.5],[71.5,35.5],[104.25,25.0],[137.5,16.75],[147.75,15.0],[166.5,13.0],[188.25,12.0],[215.5,12.75],[236.5,15.0],[261.25,19.25],[287.0,26.0],[313.0,35.25],[313.5,55.5],[314.5,56.5],[351.5,56.5],[351.5,77.75],[348.5,82.5],[254.5,82.5],[253.5,81.5],[240.5,81.5],[239.5,82.5],[216.75,82.5],[216.5,65.5],[217.5,64.5],[217.5,59.5],[216.75,58.75],[205.5,58.75],[204.5,59.75],[204.5,65.75],[202.25,68.5],[199.75,69.5],[193.0,69.5],[189.0,66.75],[188.5,59.75],[187.5,58.75],[176.25,58.75],[175.5,59.5],[175.5,64.75],[176.5,65.75],[176.25,82.5],[159.5,82.5],[158.5,81.5],[145.5,81.5],[144.5,82.5],[60.75,82.5],[48.5,74.0],[48.5,56.5]]},{"L":9,"b":2,"z0":39.0,"z1":40.2,"p":[[278.5,98.5],[278.5,232.5],[215.5,232.5],[215.5,219.0],[216.5,218.25],[216.5,207.75],[215.5,207.0],[215.5,98.5]]},{"L":9,"b":1,"z0":39.0,"z1":40.2,"p":[[88.25,87.75],[88.75,92.0],[89.75,93.0],[92.5,93.0],[93.0,88.25],[136.0,87.75],[136.0,196.25],[135.0,197.25],[135.0,207.25],[136.0,208.25],[136.0,258.5],[73.0,258.5],[73.0,87.75]]},{"L":9,"b":0,"z0":39.0,"z1":40.2,"p":[[70.5,56.5],[71.5,55.5],[71.5,35.5],[104.25,25.0],[138.75,16.5],[167.5,13.0],[189.0,12.0],[215.75,12.75],[238.5,15.25],[261.25,19.25],[287.0,26.0],[313.0,35.25],[313.5,55.5],[314.5,56.5],[351.5,56.5],[351.5,77.75],[348.5,82.5],[254.5,82.5],[253.5,81.5],[240.5,81.5],[239.5,82.5],[216.75,82.5],[216.5,59.5],[215.5,58.5],[205.5,58.5],[204.5,59.5],[204.5,65.75],[202.25,68.5],[199.75,69.5],[193.0,69.5],[189.0,66.75],[188.5,60.75],[187.5,58.75],[176.25,58.5],[175.5,59.25],[175.5,64.5],[176.5,65.5],[176.25,82.5],[159.5,82.5],[158.5,81.5],[145.5,81.5],[144.5,82.5],[60.75,82.5],[48.5,74.0],[48.5,56.5]]}];
+const KV_FAC_VS = `#version 300 es
+in vec3 aP; in vec2 aUV; in vec2 aN; in float aK;
+uniform mat4 uMVP; uniform int uOn[12]; uniform int uMaxL; uniform int uOnlyL; uniform int uMask;
+out vec2 vUV; out vec2 vN;
+void main(){ int k = int(aK + 0.5); int b = k / 4; int s = k - b * 4; int L = s == 0 ? 6 : (s == 1 ? 8 : 9);
+  bool on = uOn[k] == 1 && L <= uMaxL && (uOnlyL < 0 || uOnlyL == L) && ((uMask >> b) & 1) == 1;
+  vUV = aUV; vN = aN; gl_Position = on ? uMVP * vec4(aP, 1.0) : vec4(2.0, 2.0, 2.0, 1.0); }`;
+const KV_FAC_FS = `#version 300 es
+precision highp float;
+in vec2 vUV; in vec2 vN; out vec4 o;
+void main(){
+  float u = vUV.x, h = vUV.y; vec3 n = normalize(vec3(vN, 0.0));
+  float mu = fract(u / 1.6); float mull = (mu < 0.035 || mu > 0.965) ? 1.0 : 0.0;
+  float fh = mod(h, 3.5); float span = fh < 0.85 ? 1.0 : 0.0; float tr = (fh > 0.85 && fh < 0.93) ? 1.0 : 0.0;
+  float d = 0.55 + 0.45 * max(dot(n, normalize(vec3(-0.45, -0.7, 0.2))), 0.0);
+  vec3 glass = mix(vec3(0.32, 0.47, 0.60), vec3(0.70, 0.80, 0.88), clamp(fh / 3.5, 0.0, 1.0) * 0.6 + 0.2) * d;
+  vec3 col = span > 0.5 ? vec3(0.80, 0.83, 0.86) * d : glass;
+  if (mull > 0.5 || tr > 0.5) col = vec3(0.27, 0.30, 0.34) * (0.8 + 0.2 * d);
+  o = vec4(col, 1.0);
+}`;
 // ---- tahmini ilerleme (zaman çizelgesi) ----
 // Kaba yapı: iş programındaki döküm tarihleri (gecikenler bugünden itibaren kaydırılır). A Blok için programda tarih yok:
 // B Blok'un kat ritmi 12 ay ileri kaydırılarak tahmin edilir. Öncelik: önce kaba yapı (yükselen katlar), sonra cephe, sonra duvar ve ince işler.
 const KV_DAY = 864e5;
-const KV_FC_LEG = [['#DCDFE3', 'Başlanmadı', '1px solid #B9BFC6'], ['#FF6A13', 'Kaba Yapı Devam'], ['#2FA866', 'Kaba Yapı Bitti'], ['#3E7CB1', 'Cephe Kapandı'], ['#8E5CC4', 'Duvarlar Bitti'], ['#D4A017', 'İnce İşler Bitti']];
+const KV_FC_LEG = [['#CFC8BD', 'Yapılmış Kısım'], ['#FF6A13', 'Dökümü Devam Eden'], ['rgba(220,223,227,.35)', 'Henüz Yapılmamış (Şeffaf)', '1px dashed #9AA3AD'], ['#7FA6C6', 'Cephe Kaplaması']];
 const KV_NOW_LEG = [['#2FA866', 'Tamamlandı'], ['#FF6A13', 'Çalışma Var'], ['#DB3333', 'Gecikmede (Planlanan)'], ['#DCDFE3', 'Başlanmadı', '1px solid #B9BFC6'], ['#2978D6', 'Seçili']];
 function kvSched(st, area, plan, today) {
   const P = {};
@@ -565,7 +587,8 @@ function kvCreate(canvas, m, geo, zones) {
       gl.colorMask(true, true, true, true); gl.depthMask(false); gl.depthFunc(gl.EQUAL);
       draw(0, 0, 'n');
       gl.depthMask(true); gl.depthFunc(gl.LESS);
-    } else { draw(0, 0); if (V.ghost) draw(0, 1); }
+      if (FAC) FAC.draw();
+    } else { draw(0, 0); if (FAC) FAC.draw(); if (V.ghost) draw(0, 1); }
     if (api.onFrame) api.onFrame();
     V.lastE = moving || V.lastF ? performance.now() : 0;
     if (V.spinOn && !V.raf) V.raf = requestAnimationFrame(frame);
@@ -628,6 +651,33 @@ function kvCreate(canvas, m, geo, zones) {
     }
     req();
   };
+  // cephe kaplaması geometrisi
+  const FAC = (() => {
+    try {
+      const p = gl.createProgram();
+      gl.attachShader(p, sh(gl.VERTEX_SHADER, KV_FAC_VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, KV_FAC_FS));
+      ['aP', 'aUV', 'aN', 'aK'].forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+      const d = [];
+      KV_FAC.forEach((F) => { const slot = F.L === 6 ? 0 : (F.L === 8 ? 1 : 2), k = F.b * 4 + slot; const P = F.p; let u = 0;
+        for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy); if (len < 0.05) continue;
+          const nx = dy / len, ny = -dx / len, ox = nx * 0.12, oy = ny * 0.12; const x0 = a[0] + ox, y0 = a[1] + oy, x1 = b[0] + ox, y1 = b[1] + oy;
+          const q = [[x0, y0, F.z0, u, F.z0 - 26.71], [x1, y1, F.z0, u + len, F.z0 - 26.71], [x1, y1, F.z1, u + len, F.z1 - 26.71], [x0, y0, F.z1, u, F.z1 - 26.71]];
+          [0, 1, 2, 0, 2, 3].forEach((j) => { const v = q[j]; d.push(v[0], v[1], v[2], v[3], v[4], nx, ny, k); }); u += len; } });
+      const buf = new Float32Array(d); const fvao = gl.createVertexArray(); gl.bindVertexArray(fvao);
+      const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, buf, gl.STATIC_DRAW);
+      [[0, 3, 0], [1, 2, 3], [2, 2, 5], [3, 1, 7]].forEach(([i, n, off]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, off * 4); });
+      gl.bindVertexArray(null);
+      const ul = (n) => gl.getUniformLocation(p, n);
+      const Uf = { mvp: ul('uMVP'), on: ul('uOn'), maxL: ul('uMaxL'), onlyL: ul('uOnlyL'), mask: ul('uMask') };
+      return { draw() {
+        if (!V.facOn || V.explode > 0) return;
+        gl.useProgram(p); gl.uniformMatrix4fv(Uf.mvp, false, mats().mvp); gl.uniform1iv(Uf.on, V.fac || new Int32Array(12));
+        gl.uniform1i(Uf.maxL, V.maxL); gl.uniform1i(Uf.onlyL, V.onlyL); gl.uniform1i(Uf.mask, V.mask);
+        gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.bindVertexArray(fvao); gl.drawArrays(gl.TRIANGLES, 0, buf.length / 8); gl.bindVertexArray(null);
+      } };
+    } catch (e) { return null; }
+  })();
   const api = { V, req, resize, pick, setCells, onClickCell: null, destroy: null };
   const onUp = (e) => {
     const was = drag; drag = null;
@@ -760,7 +810,7 @@ renderVals() {
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   };
   o.tlRef = this._tlRef;
-  if (!this._onTlDate) this._onTlDate = (t) => { const on = Math.abs(tlPct(t) - tlPct(Date.now())) >= 0.4; const nt = on ? t : 0; if (nt === this._fcT) return; this._fcT = nt; if (this.V) { if (nt) this.V.setCells(this._fcCells(nt), {}); else this.V.setCells(Object.assign({}, this.st, this._late()), this.sel); } };
+  if (!this._onTlDate) this._onTlDate = (t) => { const on = Math.abs(tlPct(t) - tlPct(Date.now())) >= 0.4; const nt = on ? t : 0; if (nt === this._fcT) return; this._fcT = nt; if (this.V) { if (nt) this.V.setCells(this._fcCells(nt), {}); else { this._fcOff(); this.V.setCells(Object.assign({}, this.st, this._late()), this.sel); } } };
   o.fcOn = !!this._fcT; o.legend = (this._fcT ? KV_FC_LEG : KV_NOW_LEG).map((x) => ({ c: x[0], t: x[1], bd: x[2] || '0' }));
   if (this._fcT && this._fcS) {
     o.fcDate = tlFmt(this._fcT);
@@ -836,7 +886,13 @@ this._save(); this._sync(); this.setState({ planMsg: '' });
 }).catch((er) => this.setState({ planMsg: 'Okunamadı: ' + (er && er.message ? er.message : er) }));
 try { e.target.value = ''; } catch (er) {}
 }
-_fcCells(D) { const S = kvSched(this.st, this.area, this.plan, Date.now()); this._fcS = S; const o = {}; Object.keys(S).forEach((k) => { const v = kvPhase(S[k], D); if (v) o[k] = v; }); return o; }
+_fcCells(D) { const S = kvSched(this.st, this.area, this.plan, Date.now()); this._fcS = S; const o = {}; Object.keys(S).forEach((k) => { const v = kvPhase(S[k], D); if (v) o[k] = v >= 2 ? 7 : 1; });
+  // cephe: blok ve kat bazında, o kattaki bölgelerin cephe kapanma tarihlerinin ortancası geçtiyse kaplama görünür
+  const fac = new Int32Array(12); [0, 1, 2].forEach((b) => [6, 8, 9].forEach((L, si) => { const a = []; Object.keys(S).forEach((k) => { const [z, l] = k.split('_').map(Number); if (S[k].b === b && l === L) a.push(S[k].F); });
+    if (!a.length) return; a.sort((x, y) => x - y); if (D >= a[a.length >> 1]) fac[b * 4 + si] = 1; }));
+  if (this.V) { this.V.V.fac = fac; this.V.V.facOn = true; this.V.V.ghost = true; }
+  return o; }
+_fcOff() { if (this.V) { this.V.V.facOn = false; this.V.V.ghost = !!(this.state || {}).ghost; } }
 _sync() { if (this.V) { if (this._fcT) this.V.setCells(this._fcCells(this._fcT), {}); else this.V.setCells(Object.assign({}, this.st, this._late()), this.sel); } this.setState({ v: ((this.state && this.state.v) || 0) + 1 }); }
 _view(ns) {
 const s = Object.assign({}, this.state || {}, ns || {});
@@ -846,7 +902,7 @@ this.V.V.maxL = mode === 'upto' ? lvl : 10;
 this.V.V.onlyL = mode === 'only' ? lvl : -1;
 this.V.V.mask = s.vis === undefined ? 7 : s.vis;
 this.V.V.explode = s.explode || 0;
-this.V.V.ghost = !!s.ghost;
+this.V.V.ghost = !!s.ghost || !!this._fcT;
 this.V.req();
 }
 _set(ns) { this.setState(ns); this._view(ns); }
