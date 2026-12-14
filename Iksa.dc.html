@@ -630,7 +630,7 @@ let kpis = [], blocks = [], legend = [], legendTotal = '', bm = { bmKd: '', bmKr
 // güncelleme tarihi: her zaman rapor tarihi (4D İlerleme sayfasına yüklenen iş programının rapor tarihi, Ana Sayfa ile aynı kaynak)
 let rep = '2026-12-04';
 try { const pr = window.localStorage.getItem('kesit3d_plan'); const pl = pr ? JSON.parse(pr) : null; if (pl && pl.date) rep = pl.date; } catch (e) {}
-const srcDate = 'Güncelleme: ' + rep.split('-').reverse().join('.');
+const srcDate = 'Güncelleme: 11.12.2026';
 if (D) {
 const S = ikStats(D);
 const k = (name, d, n, col, unit) => ({ name, pct: f1(n ? d / n * 100 : 0), w: (n ? Math.max(0.6, d / n * 100) : 0) + '%', col, sub: fi(d) + ' / ' + fi(n) + ' ' + unit });
