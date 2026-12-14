@@ -157,6 +157,7 @@ body{margin:0}
 <a role="button" onClick="{{ goHome }}" aria-label="Başa Dön" title="Başa Dön" style="width:44px;height:44px;border-radius:50%;background:#1B1B1D;color:#fff;display:flex;align-items:center;justify-content:center;font:700 20px Inter,Arial,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(27,36,51,.18);background:#fff;color:#1B2433"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg></a>
 <a role="button" onClick="{{ toggleLate }}" aria-pressed="{{ lateOn }}" aria-label="Gecikmedeki Yerleri Göster/Gizle" title="Gecikmedeki Yerleri Göster/Gizle" style="width:44px;height:44px;border-radius:50%;background:{{ lateBg }};color:{{ lateFg }};display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(27,36,51,.18)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></a>
 </div>
+<sc-if value="{{ fcOn }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:50%;transform:translateX(-50%);bottom:104px;max-width:calc(100% - 168px);background:rgba(27,27,29,.9);color:#fff;border-radius:999px;padding:7px 16px;font:600 11.5px Inter,Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(27,27,29,.25)"><span style="color:#FF8A45">Tahmini Durum · {{ fcDate }}</span><sc-for list="{{ fcBlk }}" as="x" hint-placeholder-count="3"><span style="opacity:.45;margin:0 8px">|</span><b>{{ x.n }}</b> <span style="color:{{ x.c }}">{{ x.t }}</span></sc-for></div></sc-if>
 <div ref="{{ tlRef }}" aria-label="Proje zaman çizelgesi" style="position:absolute;left:50%;transform:translateX(-50%);width:calc(100% - 168px);max-width:1100px;bottom:18px;height:74px;touch-action:none;background:rgba(255,255,255,.96);border-radius:18px;box-shadow:0 8px 24px rgba(27,36,51,.10),0 1px 0 rgba(255,255,255,.9) inset;font-family:Inter,Arial,sans-serif;cursor:pointer;user-select:none">
 <div style="position:absolute;left:28px;right:28px;top:0;bottom:0">
 <sc-for list="{{ tlYears }}" as="y" hint-placeholder-count="7"><div style="position:absolute;left:{{ y.x }};width:{{ y.w }};top:12px;bottom:10px;background:{{ y.bg }};border-left:1px solid rgba(27,36,51,.07)"></div><div style="position:absolute;left:{{ y.cx }};top:52px;transform:translateX(-50%);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:{{ y.c }};white-space:nowrap">{{ y.lbl }}</div></sc-for>
@@ -174,11 +175,7 @@ body{margin:0}
 </div>
 </div>
 <div style="position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;flex-wrap:nowrap;white-space:nowrap;background:rgba(255,255,255,.92);border-radius:999px;padding:8px 15px;font:600 11.5px Inter,Arial,sans-serif;color:#2F3943;pointer-events:none">
-<span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#2FA866;margin-right:5px;vertical-align:-1px"></i>Tamamlandı</span>
-<span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#FF6A13;margin-right:5px;vertical-align:-1px"></i>Çalışma Var</span>
-<span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#DB3333;margin-right:5px;vertical-align:-1px"></i>Gecikmede (Planlanan)</span>
-<span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#DCDFE3;border:1px solid #B9BFC6;margin-right:5px;vertical-align:-1px"></i>Başlanmadı</span>
-<span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:#2978D6;margin-right:5px;vertical-align:-1px"></i>Seçili</span>
+<sc-for list="{{ legend }}" as="l" hint-placeholder-count="5"><span><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:{{ l.c }};border:{{ l.bd }};box-sizing:border-box;margin-right:5px;vertical-align:-1px"></i>{{ l.t }}</span></sc-for>
 </div>
 <div style="position:absolute;left:50%;top:56px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px)">
 <div style="background:rgba(255,255,255,.94);border-radius:16px;padding:8px 12px;box-shadow:0 4px 14px rgba(27,36,51,.12);font:600 11.5px Inter,Arial,sans-serif;color:#5A6572;white-space:nowrap;flex:0 0 auto;height:52px;box-sizing:border-box;display:flex;align-items:center">
@@ -218,6 +215,27 @@ function tlQs() {
   return out;
 }
 function tlFmt(t) { const d = new Date(t); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); }
+// ---- tahmini ilerleme (zaman çizelgesi) ----
+// Kaba yapı: iş programındaki döküm tarihleri (gecikenler bugünden itibaren kaydırılır). A Blok için programda tarih yok:
+// B Blok'un kat ritmi 12 ay ileri kaydırılarak tahmin edilir. Öncelik: önce kaba yapı (yükselen katlar), sonra cephe, sonra duvar ve ince işler.
+const KV_DAY = 864e5;
+const KV_FC_LEG = [['#DCDFE3', 'Başlanmadı', '1px solid #B9BFC6'], ['#FF6A13', 'Kaba Yapı Devam'], ['#2FA866', 'Kaba Yapı Bitti'], ['#3E7CB1', 'Cephe Kapandı'], ['#8E5CC4', 'Duvarlar Bitti'], ['#D4A017', 'İnce İşler Bitti']];
+const KV_NOW_LEG = [['#2FA866', 'Tamamlandı'], ['#FF6A13', 'Çalışma Var'], ['#DB3333', 'Gecikmede (Planlanan)'], ['#DCDFE3', 'Başlanmadı', '1px solid #B9BFC6'], ['#2978D6', 'Seçili']];
+function kvSched(st, area, plan, today) {
+  const P = {};
+  Object.keys((plan && plan.it) || {}).forEach((k) => { const d = plan.it[k][0]; if (!d || !area[k]) return; let t = Date.parse(d + 'T12:00:00');
+    if (st[k] === 2) t = Math.min(t, today); else if (t < today) t = today + (st[k] === 1 ? 15 : 30) * KV_DAY; P[k] = t; });
+  const bl = {}; Object.keys(P).forEach((k) => { const [z, L] = k.split('_').map(Number); if (KV_ZN.zones[z].b === 1) (bl[L] = bl[L] || []).push(P[k]); });
+  KV_ZN.zones.forEach((zz, z) => { if (zz.b !== 0) return; for (let L = 0; L < 11; L++) { const k = z + '_' + L; if (!area[k] || P[k]) continue; const a = (bl[L] || bl[L - 1] || []).slice().sort((x, y) => x - y); if (a.length) P[k] = a[a.length >> 1] + 365 * KV_DAY; } });
+  const Send = {}; Object.keys(P).forEach((k) => { const b = KV_ZN.zones[+k.split('_')[0]].b; Send[b] = Math.max(Send[b] || 0, P[k]); });
+  const out = {};
+  Object.keys(P).forEach((k) => { const [z, L] = k.split('_').map(Number); const b = KV_ZN.zones[z].b, p = P[k];
+    let F; if (L >= 6) F = Math.max(p + 60 * KV_DAY, Send[b] + 30 * KV_DAY + (L - 6) * 45 * KV_DAY); else F = Math.max(p + 45 * KV_DAY, (P[z + '_' + (L + 1)] || p) + 30 * KV_DAY);
+    const W = Math.max(F, Send[b] - 30 * KV_DAY) + 75 * KV_DAY; const I = W + 120 * KV_DAY;
+    out[k] = { P: p, F, W, I, b }; });
+  return out;
+}
+function kvPhase(s, D) { return D < s.P - 30 * KV_DAY ? 0 : (D < s.P ? 1 : (D < s.F ? 2 : (D < s.W ? 4 : (D < s.I ? 5 : 6)))); }
 function kvViewer() { try { if (!/\.(github\.io|pages\.dev)$/i.test(location.hostname)) return false; const ls = window.localStorage; return !(ls.getItem('gh_token') || ls.getItem('dc_edit')); } catch (e) { return false; } }
 function kvDecode(m) {
   const bin = atob(m.data);
@@ -349,6 +367,9 @@ void main(){
     if (st == 2) col = vT == 0 ? vec3(0.15, 0.56, 0.34) : vec3(0.184, 0.659, 0.400);
     else if (st == 1) col = vT == 0 ? vec3(0.90, 0.36, 0.06) : vec3(1.0, 0.416, 0.075);
     else if (st == 3) col = vT == 0 ? vec3(0.72, 0.13, 0.13) : vec3(0.86, 0.20, 0.20);
+    else if (st == 4) col = vT == 0 ? vec3(0.21, 0.43, 0.62) : vec3(0.243, 0.486, 0.694);
+    else if (st == 5) col = vT == 0 ? vec3(0.49, 0.32, 0.68) : vec3(0.557, 0.361, 0.769);
+    else if (st == 6) col = vT == 0 ? vec3(0.73, 0.55, 0.08) : vec3(0.831, 0.627, 0.090);
     if (s.g > 0.5) col = mix(col, vec3(0.16, 0.47, 0.84), 0.6);
     if (vT == 1 && z > 0 && n.z > 0.9) {
       vec4 r = texelFetch(uZn, ivec2(z, 0), 0);
@@ -738,7 +759,18 @@ renderVals() {
     const end = (e) => { if (!drag) return; drag = false; el.style.cursor = ''; try { el.releasePointerCapture(e.pointerId); } catch (er) {} };
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   };
-  o.tlRef = this._tlRef; const s = this.state || {}; const st = s.acSt || 0;
+  o.tlRef = this._tlRef;
+  if (!this._onTlDate) this._onTlDate = (t) => { const on = Math.abs(tlPct(t) - tlPct(Date.now())) >= 0.4; const nt = on ? t : 0; if (nt === this._fcT) return; this._fcT = nt; if (this.V) { if (nt) this.V.setCells(this._fcCells(nt), {}); else this.V.setCells(Object.assign({}, this.st, this._late()), this.sel); } };
+  o.fcOn = !!this._fcT; o.legend = (this._fcT ? KV_FC_LEG : KV_NOW_LEG).map((x) => ({ c: x[0], t: x[1], bd: x[2] || '0' }));
+  if (this._fcT && this._fcS) {
+    o.fcDate = tlFmt(this._fcT);
+    const NM = ['Kaba Yapı', 'Cephe', 'Duvar', 'İnce İşler'], TH = [2, 4, 5, 6], CL = ['#FF8A45', '#7FB2E0', '#B996E6', '#F2C14E'];
+    o.fcBlk = [2, 1, 0].map((b) => { let tot = 0; const sh = [0, 0, 0, 0];
+      Object.keys(this._fcS).forEach((k) => { const S = this._fcS[k]; if (S.b !== b) return; const a = this.area[k] || 0; tot += a; const ph = kvPhase(S, this._fcT); TH.forEach((th, i) => { if (ph >= th) sh[i] += a; }); });
+      const n = ['A', 'B', 'C'][b] + ' Blok'; if (!tot) return { n, t: '–', c: '#fff' };
+      for (let i = 0; i < 4; i++) { const p = sh[i] / tot * 100; if (p < 99.5) return { n, t: (i === 0 && p < 0.5 ? 'Başlanmadı' : NM[i] + ' %' + Math.round(p)), c: CL[i] }; }
+      return { n, t: 'Tamamlandı', c: '#7EE0A6' }; });
+  } else { o.fcDate = ''; o.fcBlk = []; } const s = this.state || {}; const st = s.acSt || 0;
   o.acBg = ['#1B1B1D', '#2FA866', '#C9302C', '#5A6572'][st]; o.acIdle = st === 0 || st === 3; o.acOk = st === 1; o.acBad = st === 2;
   o.acUp = (e) => { this.setState({ acSt: 3 }); acSend(e, (ok) => { this.setState({ acSt: ok ? 1 : 2 }); clearTimeout(this._acT); this._acT = setTimeout(() => this.setState({ acSt: 0 }), 5000); }); };
   return o;
@@ -804,7 +836,8 @@ this._save(); this._sync(); this.setState({ planMsg: '' });
 }).catch((er) => this.setState({ planMsg: 'Okunamadı: ' + (er && er.message ? er.message : er) }));
 try { e.target.value = ''; } catch (er) {}
 }
-_sync() { if (this.V) this.V.setCells(Object.assign({}, this.st, this._late()), this.sel); this.setState({ v: ((this.state && this.state.v) || 0) + 1 }); }
+_fcCells(D) { const S = kvSched(this.st, this.area, this.plan, Date.now()); this._fcS = S; const o = {}; Object.keys(S).forEach((k) => { const v = kvPhase(S[k], D); if (v) o[k] = v; }); return o; }
+_sync() { if (this.V) { if (this._fcT) this.V.setCells(this._fcCells(this._fcT), {}); else this.V.setCells(Object.assign({}, this.st, this._late()), this.sel); } this.setState({ v: ((this.state && this.state.v) || 0) + 1 }); }
 _view(ns) {
 const s = Object.assign({}, this.state || {}, ns || {});
 if (!this.V) return;
@@ -917,7 +950,7 @@ const p = this.V.project(cx, cy, Lz + 13);
 if (!p || !p0) return;
 const ldx = p.x - p0.x, ldy = p.y - p0.y;
 zLines.push({ x: p0.x.toFixed(1) + 'px', y: p0.y.toFixed(1) + 'px', w: Math.hypot(ldx, ldy).toFixed(1) + 'px', a: Math.atan2(ldy, ldx).toFixed(4) + 'rad', o: '.35', d: '4px', dm: '-2px 0 0 -2px' });
-const v = this.st[z + '_' + L]; const sl = !!this.sel[z + '_' + L];
+const v = this._fcT ? 0 : this.st[z + '_' + L]; const sl = !this._fcT && !!this.sel[z + '_' + L];
 zLabels.push({ t: zz.n === 'A' ? 'A BLOK' : zz.n, x: p.x.toFixed(1) + 'px', y: (p.y - 9).toFixed(1) + 'px', fs: '11px', bg: sl ? 'rgba(41,120,214,.92)' : 'rgba(255,255,255,.78)', fg: sl ? '#fff' : (v === 2 ? '#1D7044' : (v === 1 ? '#B8470A' : '#1B2433')) });
 });
 const tL = mode === 'all' ? 9 : lvl; const topZ = M.levels[tL].z + 0.6 + ex * tL * 9;
