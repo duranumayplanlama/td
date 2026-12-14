@@ -220,28 +220,30 @@ const KV_FAC = [{"L":6,"b":2,"z0":26.71,"z1":33.71,"p":[[278.5,98.5],[278.5,232.
 const KV_FAC_VS = `#version 300 es
 in vec3 aP; in vec2 aUV; in vec2 aN; in float aK;
 uniform mat4 uMVP; uniform int uOn[12]; uniform int uMaxL; uniform int uOnlyL; uniform int uMask;
-out vec2 vUV; out vec2 vN; out float vS;
+out vec2 vUV; out vec2 vN; out float vS; out vec2 vXY;
 void main(){ int k = int(aK + 0.5); int b = k / 4; int s = k - b * 4; int L = s == 0 ? 6 : (s == 1 ? 8 : (s == 2 ? 9 : 2));
   bool on = uOn[k] == 1 && L <= uMaxL && (uOnlyL < 0 || uOnlyL == L) && ((uMask >> b) & 1) == 1;
-  vUV = aUV; vN = aN; vS = float(s); gl_Position = on ? uMVP * vec4(aP, 1.0) : vec4(2.0, 2.0, 2.0, 1.0); }`;
+  vUV = aUV; vN = aN; vS = float(s); vXY = aP.xy; gl_Position = on ? uMVP * vec4(aP, 1.0) : vec4(2.0, 2.0, 2.0, 1.0); }`;
 // mimari görseldeki cephe: beyaz çerçeve ve kat bantları, dikey modüllerde koyu cam ile turuncu / sarı / açık gri paneller (tüm katlarda aynı)
 const KV_FAC_FS = `#version 300 es
 precision highp float;
-in vec2 vUV; in vec2 vN; in float vS; out vec4 o;
+in vec2 vUV; in vec2 vN; in float vS; in vec2 vXY; out vec4 o;
 float hh(float x) { return fract(sin(x * 127.1 + 11.7) * 43758.5453); }
 void main(){
   float u = vUV.x, h = vUV.y; vec3 n = normalize(vec3(vN, 0.0));
   float d = 0.66 + 0.34 * max(dot(n, normalize(vec3(-0.5, -0.75, 0.0))), 0.0);
-  vec3 white = vec3(0.94, 0.94, 0.93), glass = vec3(0.17, 0.21, 0.26), orange = vec3(0.91, 0.47, 0.16), yellow = vec3(0.96, 0.67, 0.24), grey = vec3(0.80, 0.82, 0.84);
+  vec3 white = vec3(0.94, 0.94, 0.93), glass = vec3(0.24, 0.29, 0.35), orange = vec3(0.91, 0.47, 0.16), yellow = vec3(0.96, 0.67, 0.24), grey = vec3(0.80, 0.82, 0.84);
   vec3 col;
   if (vS > 1.5 && vS < 2.5) col = white;
   else {
-    float fh = mod(h, 3.5); float m = floor(u / 1.6); float fm = fract(u / 1.6); float r = hh(m);
-    if (fh < 0.5 || fm < 0.07 || fm > 0.93) col = white;
-    else if (r < 0.40) col = (fh > 0.8 && fh < 3.25) ? glass : white;
-    else if (r < 0.64) col = orange;
-    else if (r < 0.80) col = yellow;
-    else if (r < 0.92) col = grey;
+    // dikey şeritler: dünya koordinatına bağlı, katlar boyunca kesintisiz (yukarıdan aşağı tek parça)
+    bool ax = abs(vN.x) > abs(vN.y); float sp = ax ? vXY.y : vXY.x;
+    float m = floor(sp / 1.6) + (ax ? 1000.0 : 0.0); float fm = fract(sp / 1.6); float r = hh(m);
+    if (fm < 0.06 || fm > 0.94) col = white;
+    else if (r < 0.30) col = glass;
+    else if (r < 0.50) col = orange;
+    else if (r < 0.63) col = yellow;
+    else if (r < 0.80) col = grey;
     else col = white;
   }
   o = vec4(col * d, 1.0);
@@ -258,6 +260,11 @@ function kvSched(st, area, plan, today) {
     if (st[k] === 2) t = Math.min(t, today); else if (t < today) t = today + (st[k] === 1 ? 15 : 30) * KV_DAY; P[k] = t; });
   const bl = {}; Object.keys(P).forEach((k) => { const [z, L] = k.split('_').map(Number); if (KV_ZN.zones[z].b === 1) (bl[L] = bl[L] || []).push(P[k]); });
   KV_ZN.zones.forEach((zz, z) => { if (zz.b !== 0) return; for (let L = 0; L < 11; L++) { const k = z + '_' + L; if (!area[k] || P[k]) continue; const a = (bl[L] || bl[L - 1] || []).slice().sort((x, y) => x - y); if (a.length) P[k] = a[a.length >> 1] + 365 * KV_DAY; } });
+  // programda tarihi olmayan ama modelde döşemesi olan bölgeler (rampa, ara bölgeler): aynı blok ve kattaki ortanca tarih, yoksa en yakın kat
+  const med = {}; Object.keys(P).forEach((k) => { const [z, L] = k.split('_').map(Number); const key = KV_ZN.zones[z].b + '_' + L; (med[key] = med[key] || []).push(P[k]); });
+  Object.keys(med).forEach((key) => { const a = med[key].sort((x, y) => x - y); med[key] = a[a.length >> 1]; });
+  Object.keys(area).forEach((k) => { if (P[k] || !(area[k] > 0)) return; const [z, L] = k.split('_').map(Number); const b = KV_ZN.zones[z].b;
+    for (let d = 0; d < 11; d++) { const v = med[b + '_' + (L - d)] || med[b + '_' + (L + d)]; if (v) { P[k] = v; break; } } });
   const Send = {}; Object.keys(P).forEach((k) => { const b = KV_ZN.zones[+k.split('_')[0]].b; Send[b] = Math.max(Send[b] || 0, P[k]); });
   const out = {};
   Object.keys(P).forEach((k) => { const [z, L] = k.split('_').map(Number); const b = KV_ZN.zones[z].b, p = P[k];
