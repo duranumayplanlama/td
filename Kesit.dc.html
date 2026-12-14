@@ -157,16 +157,20 @@ body{margin:0}
 <a role="button" onClick="{{ goHome }}" aria-label="Başa Dön" title="Başa Dön" style="width:44px;height:44px;border-radius:50%;background:#1B1B1D;color:#fff;display:flex;align-items:center;justify-content:center;font:700 20px Inter,Arial,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(27,36,51,.18);background:#fff;color:#1B2433"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path></svg></a>
 <a role="button" onClick="{{ toggleLate }}" aria-pressed="{{ lateOn }}" aria-label="Gecikmedeki Yerleri Göster/Gizle" title="Gecikmedeki Yerleri Göster/Gizle" style="width:44px;height:44px;border-radius:50%;background:{{ lateBg }};color:{{ lateFg }};display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(27,36,51,.18)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></a>
 </div>
-<div ref="{{ tlRef }}" aria-label="Proje zaman çizelgesi" style="position:absolute;left:50%;transform:translateX(-50%);width:calc(100% - 168px);max-width:1100px;bottom:18px;height:66px;background:rgba(255,255,255,.94);border-radius:16px;box-shadow:0 4px 14px rgba(27,36,51,.12);font-family:Inter,Arial,sans-serif;cursor:crosshair;user-select:none">
-<div style="position:absolute;left:20px;right:20px;top:0;bottom:0">
-<div style="position:absolute;left:0;right:0;top:30px;border-top:2px dashed #8A96A3"></div>
-<sc-for list="{{ tlTicks }}" as="t" hint-placeholder-count="12"><div style="position:absolute;left:{{ t.x }};top:{{ t.top }};width:{{ t.w }};height:{{ t.h }};background:{{ t.c }};transform:translateX(-50%)"></div><div style="position:absolute;left:{{ t.x }};top:{{ t.ly }};transform:translateX(-50%);font-size:{{ t.fs }};font-weight:{{ t.fw }};color:{{ t.lc }};white-space:nowrap">{{ t.lbl }}</div></sc-for>
-<div style="position:absolute;left:0;top:6px;font-size:10px;font-weight:600;color:#8A96A3;white-space:nowrap">Başlangıç · 24.01.2025</div>
-<div style="position:absolute;right:0;top:6px;font-size:10px;font-weight:600;color:#8A96A3;white-space:nowrap">Bitiş · 30.06.2031</div>
-<div style="position:absolute;left:{{ tlToday }};top:18px;width:3px;height:26px;border-radius:2px;background:#FF6A13;transform:translateX(-50%)"></div>
-<div style="position:absolute;left:{{ tlToday }};top:2px;transform:translateX(-50%);background:#FF6A13;color:#fff;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700;white-space:nowrap">Bugün</div>
-<div data-tl-cur="1" style="position:absolute;left:0;top:14px;width:2px;height:32px;background:#1B2433;transform:translateX(-50%);display:none;pointer-events:none"></div>
-<div data-tl-lbl="1" style="position:absolute;left:0;top:0;z-index:2;transform:translateX(-50%);background:#1B2433;color:#fff;border-radius:6px;padding:1px 7px;font-size:10.5px;font-weight:700;white-space:nowrap;display:none;pointer-events:none"></div>
+<div ref="{{ tlRef }}" aria-label="Proje zaman çizelgesi" style="position:absolute;left:50%;transform:translateX(-50%);width:calc(100% - 168px);max-width:1100px;bottom:18px;height:74px;background:rgba(255,255,255,.96);border-radius:18px;box-shadow:0 8px 24px rgba(27,36,51,.10),0 1px 0 rgba(255,255,255,.9) inset;font-family:Inter,Arial,sans-serif;cursor:crosshair;user-select:none">
+<div style="position:absolute;left:28px;right:28px;top:0;bottom:0">
+<sc-for list="{{ tlYears }}" as="y" hint-placeholder-count="7"><div style="position:absolute;left:{{ y.x }};width:{{ y.w }};top:12px;bottom:10px;background:{{ y.bg }};border-left:1px solid rgba(27,36,51,.07)"></div><div style="position:absolute;left:{{ y.cx }};top:52px;transform:translateX(-50%);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:{{ y.c }};white-space:nowrap">{{ y.lbl }}</div></sc-for>
+<div style="position:absolute;left:0;right:0;top:31px;border-top:1.5px dashed #B9C0C7"></div>
+<div style="position:absolute;left:0;width:{{ tlToday }};top:29.5px;height:4px;border-radius:4px;background:linear-gradient(90deg,#FFB27F,#FF6A13)"></div>
+<sc-for list="{{ tlQ }}" as="q" hint-placeholder-count="20"><div style="position:absolute;left:{{ q.x }};top:29px;width:5px;height:5px;border-radius:50%;background:{{ q.c }};transform:translateX(-50%)"></div><div style="position:absolute;left:{{ q.x }};top:38px;transform:translateX(-50%);font-size:9px;font-weight:600;color:#A0A9B3;white-space:nowrap">{{ q.lbl }}</div></sc-for>
+<div style="position:absolute;left:0;top:26.5px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #FF6A13;transform:translateX(-50%);box-sizing:border-box"></div>
+<div style="position:absolute;left:100%;top:26.5px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #8A96A3;transform:translateX(-50%);box-sizing:border-box"></div>
+<div style="position:absolute;left:0;top:-1px;transform:translateY(0);font-size:9.5px;font-weight:600;letter-spacing:.04em;color:#8A96A3;white-space:nowrap;text-transform:uppercase;padding-top:6px">Başlangıç · 24.01.2025</div>
+<div style="position:absolute;right:0;top:-1px;font-size:9.5px;font-weight:600;letter-spacing:.04em;color:#8A96A3;white-space:nowrap;text-transform:uppercase;padding-top:6px">Bitiş · 30.06.2031</div>
+<div style="position:absolute;left:{{ tlToday }};top:25px;width:13px;height:13px;border-radius:50%;background:#FF6A13;border:2.5px solid #fff;box-shadow:0 0 0 4px rgba(255,106,19,.18),0 2px 6px rgba(255,106,19,.4);transform:translateX(-50%);box-sizing:border-box;z-index:1"></div>
+<div style="position:absolute;left:{{ tlToday }};top:5px;transform:translateX(-50%);background:#1B1B1D;color:#fff;border-radius:999px;padding:2px 9px;font-size:10px;font-weight:700;white-space:nowrap;z-index:1"><span style="color:#FF8A45">Bugün</span> · {{ tlTodayLbl }}</div>
+<div data-tl-cur="1" style="position:absolute;left:0;top:16px;width:1.5px;height:30px;background:#2978D6;transform:translateX(-50%);display:none;pointer-events:none;z-index:2"></div>
+<div data-tl-lbl="1" style="position:absolute;left:0;top:5px;z-index:3;transform:translateX(-50%);background:#2978D6;color:#fff;border-radius:999px;padding:2px 9px;font-size:10px;font-weight:700;white-space:nowrap;display:none;pointer-events:none;box-shadow:0 2px 8px rgba(41,120,214,.35)"></div>
 </div>
 </div>
 <div style="position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;flex-wrap:nowrap;white-space:nowrap;background:rgba(255,255,255,.92);border-radius:999px;padding:8px 15px;font:600 11.5px Inter,Arial,sans-serif;color:#2F3943;pointer-events:none">
@@ -200,14 +204,17 @@ function kvFix(st) { Object.keys(KV_FIX).forEach((k) => { if (KV_FIX[k]) st[k] =
 const TL_S = new Date(2025, 0, 24).getTime(), TL_E = new Date(2031, 5, 30).getTime();
 const TL_AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
 function tlPct(t) { return Math.max(0, Math.min(100, (t - TL_S) / (TL_E - TL_S) * 100)); }
-function tlTicks() {
-  const out = []; const d = new Date(2025, 1, 1);
-  while (d.getTime() <= TL_E) {
-    const m = d.getMonth(), x = tlPct(d.getTime()).toFixed(3) + '%', yr = m === 0, q = m % 3 === 0;
-    out.push({ x, top: yr ? '20px' : (q ? '24px' : '27px'), w: yr ? '2px' : '1px', h: yr ? '22px' : (q ? '14px' : '8px'), c: yr ? '#1B2433' : (q ? '#5A6572' : '#B9C0C7'),
-      ly: yr ? '44px' : '44px', lbl: yr ? String(d.getFullYear()) : (q ? TL_AY[m] : ''), fs: yr ? '11.5px' : '9.5px', fw: yr ? '700' : '500', lc: yr ? '#1B2433' : '#8A96A3' });
-    d.setMonth(m + 1);
+function tlYears() {
+  const out = []; for (let y = 2025; y <= 2031; y++) {
+    const a = Math.max(TL_S, new Date(y, 0, 1).getTime()), b = Math.min(TL_E, new Date(y + 1, 0, 1).getTime()); if (b <= a) continue;
+    const x = tlPct(a), w = tlPct(b) - x, past = b <= Date.now();
+    out.push({ x: x.toFixed(3) + '%', w: w.toFixed(3) + '%', cx: (x + w / 2).toFixed(3) + '%', lbl: String(y), bg: y % 2 ? 'rgba(27,36,51,.028)' : 'transparent', c: past ? '#8A96A3' : '#1B2433' });
   }
+  return out;
+}
+function tlQs() {
+  const out = []; const d = new Date(2025, 3, 1);
+  while (d.getTime() < TL_E) { const m = d.getMonth(); if (m !== 0) out.push({ x: tlPct(d.getTime()).toFixed(3) + '%', lbl: TL_AY[m], c: d.getTime() <= Date.now() ? '#FF8A45' : '#C3C9CF' }); d.setMonth(m + 3); }
   return out;
 }
 function tlFmt(t) { const d = new Date(t); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); }
@@ -714,8 +721,8 @@ function acSend(e, done) {
 class Component extends DCLogic {
 renderVals() {
   const o = this._rv0() || {};
-  if (!this._tlT) this._tlT = tlTicks();
-  o.tlTicks = this._tlT; o.tlToday = tlPct(Date.now()).toFixed(3) + '%';
+  if (!this._tlY) { this._tlY = tlYears(); this._tlQ = tlQs(); }
+  o.tlYears = this._tlY; o.tlQ = this._tlQ; o.tlToday = tlPct(Date.now()).toFixed(3) + '%'; o.tlTodayLbl = tlFmt(Date.now()) + ' · %' + Math.round(tlPct(Date.now()));
   if (!this._tlRef) this._tlRef = (el) => {
     if (!el || el.__tl) return; el.__tl = 1;
     const cur = el.querySelector('[data-tl-cur]'), lbl = el.querySelector('[data-tl-lbl]');
