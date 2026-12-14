@@ -267,7 +267,7 @@ const evSrc = all.filter((r) => r.status !== 'done' && r.tdays !== null && r.tda
 evSrc.sort((a, b) => a.tdays - b.tdays);
 const events = evSrc.map((r) => { const s = r.tdays < GEC ? ST.late : r.tdays <= YAK ? ST.soon : ST.ok; return { name: r.name, type: 'İhale Sonuç Son Tarihi', date: fmt(r.tender), rel: rel2(r.tdays), color: s.color, bg: s.bg, fg: s.fg }; });
 return {
-reportDate: repText, gecDays: GEC, yakDays: YAK, kpis, statusChips, blockChips, rows, events, noEvents: events.length === 0,
+reportDate: '11.12.2026', gecDays: GEC, yakDays: YAK, kpis, statusChips, blockChips, rows, events, noEvents: events.length === 0,
 empty: vis.length === 0, q: st.q || '',
 countText: vis.length + ' / ' + total + ' İmalat Gösteriliyor',
 onQ: (e) => this.setState({ q: (e && e.target && e.target.value) || '' })
