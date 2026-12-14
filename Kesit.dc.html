@@ -224,7 +224,7 @@ out vec2 vUV; out vec2 vN; out float vS;
 void main(){ int k = int(aK + 0.5); int b = k / 4; int s = k - b * 4; int L = s == 0 ? 6 : (s == 1 ? 8 : 9);
   bool on = uOn[k] == 1 && L <= uMaxL && (uOnlyL < 0 || uOnlyL == L) && ((uMask >> b) & 1) == 1;
   vUV = aUV; vN = aN; vS = float(s); gl_Position = on ? uMVP * vec4(aP, 1.0) : vec4(2.0, 2.0, 2.0, 1.0); }`;
-// mimari görseldeki cephe: beyaz çerçeve ve kat bantları, dikey modüllerde koyu cam ile turuncu / sarı / açık gri paneller; zemin katta vitrin
+// mimari görseldeki cephe: beyaz çerçeve ve kat bantları, dikey modüllerde koyu cam ile turuncu / sarı / açık gri paneller (tüm katlarda aynı)
 const KV_FAC_FS = `#version 300 es
 precision highp float;
 in vec2 vUV; in vec2 vN; in float vS; out vec4 o;
@@ -235,12 +235,8 @@ void main(){
   vec3 white = vec3(0.94, 0.94, 0.93), glass = vec3(0.17, 0.21, 0.26), orange = vec3(0.91, 0.47, 0.16), yellow = vec3(0.96, 0.67, 0.24), grey = vec3(0.80, 0.82, 0.84);
   vec3 col;
   if (vS > 1.5) col = white;
-  else if (h < 7.0) {
-    float fx = fract(u / 6.0);
-    bool frame = fx < 0.035 || fx > 0.965 || h > 5.7 || h < 0.3;
-    col = frame ? white : mix(vec3(0.36, 0.43, 0.49), vec3(0.82, 0.66, 0.46), h > 0.9 && h < 4.4 ? 0.55 : 0.12);
-  } else {
-    float fh = mod(h - 7.0, 3.6); float m = floor(u / 1.6); float fm = fract(u / 1.6); float r = hh(m);
+  else {
+    float fh = mod(h, 3.5); float m = floor(u / 1.6); float fm = fract(u / 1.6); float r = hh(m);
     if (fh < 0.5 || fm < 0.07 || fm > 0.93) col = white;
     else if (r < 0.40) col = (fh > 0.8 && fh < 3.25) ? glass : white;
     else if (r < 0.64) col = orange;
