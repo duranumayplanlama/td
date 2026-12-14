@@ -220,28 +220,41 @@ const KV_FAC = [{"L":6,"b":2,"z0":26.71,"z1":33.71,"p":[[278.5,98.5],[278.5,232.
 const KV_FAC_VS = `#version 300 es
 in vec3 aP; in vec2 aUV; in vec2 aN; in float aK;
 uniform mat4 uMVP; uniform int uOn[12]; uniform int uMaxL; uniform int uOnlyL; uniform int uMask;
-out vec2 vUV; out vec2 vN;
+out vec2 vUV; out vec2 vN; out float vS;
 void main(){ int k = int(aK + 0.5); int b = k / 4; int s = k - b * 4; int L = s == 0 ? 6 : (s == 1 ? 8 : 9);
   bool on = uOn[k] == 1 && L <= uMaxL && (uOnlyL < 0 || uOnlyL == L) && ((uMask >> b) & 1) == 1;
-  vUV = aUV; vN = aN; gl_Position = on ? uMVP * vec4(aP, 1.0) : vec4(2.0, 2.0, 2.0, 1.0); }`;
+  vUV = aUV; vN = aN; vS = float(s); gl_Position = on ? uMVP * vec4(aP, 1.0) : vec4(2.0, 2.0, 2.0, 1.0); }`;
+// mimari görseldeki cephe: beyaz çerçeve ve kat bantları, dikey modüllerde koyu cam ile turuncu / sarı / açık gri paneller; zemin katta vitrin
 const KV_FAC_FS = `#version 300 es
 precision highp float;
-in vec2 vUV; in vec2 vN; out vec4 o;
+in vec2 vUV; in vec2 vN; in float vS; out vec4 o;
+float hh(float x) { return fract(sin(x * 127.1 + 11.7) * 43758.5453); }
 void main(){
   float u = vUV.x, h = vUV.y; vec3 n = normalize(vec3(vN, 0.0));
-  float mu = fract(u / 1.6); float mull = (mu < 0.035 || mu > 0.965) ? 1.0 : 0.0;
-  float fh = mod(h, 3.5); float span = fh < 0.85 ? 1.0 : 0.0; float tr = (fh > 0.85 && fh < 0.93) ? 1.0 : 0.0;
-  float d = 0.55 + 0.45 * max(dot(n, normalize(vec3(-0.45, -0.7, 0.2))), 0.0);
-  vec3 glass = mix(vec3(0.32, 0.47, 0.60), vec3(0.70, 0.80, 0.88), clamp(fh / 3.5, 0.0, 1.0) * 0.6 + 0.2) * d;
-  vec3 col = span > 0.5 ? vec3(0.80, 0.83, 0.86) * d : glass;
-  if (mull > 0.5 || tr > 0.5) col = vec3(0.27, 0.30, 0.34) * (0.8 + 0.2 * d);
-  o = vec4(col, 1.0);
+  float d = 0.66 + 0.34 * max(dot(n, normalize(vec3(-0.5, -0.75, 0.0))), 0.0);
+  vec3 white = vec3(0.94, 0.94, 0.93), glass = vec3(0.17, 0.21, 0.26), orange = vec3(0.91, 0.47, 0.16), yellow = vec3(0.96, 0.67, 0.24), grey = vec3(0.80, 0.82, 0.84);
+  vec3 col;
+  if (vS > 1.5) col = white;
+  else if (h < 7.0) {
+    float fx = fract(u / 6.0);
+    bool frame = fx < 0.035 || fx > 0.965 || h > 5.7 || h < 0.3;
+    col = frame ? white : mix(vec3(0.36, 0.43, 0.49), vec3(0.82, 0.66, 0.46), h > 0.9 && h < 4.4 ? 0.55 : 0.12);
+  } else {
+    float fh = mod(h - 7.0, 3.6); float m = floor(u / 1.6); float fm = fract(u / 1.6); float r = hh(m);
+    if (fh < 0.5 || fm < 0.07 || fm > 0.93) col = white;
+    else if (r < 0.40) col = (fh > 0.8 && fh < 3.25) ? glass : white;
+    else if (r < 0.64) col = orange;
+    else if (r < 0.80) col = yellow;
+    else if (r < 0.92) col = grey;
+    else col = white;
+  }
+  o = vec4(col * d, 1.0);
 }`;
 // ---- tahmini ilerleme (zaman çizelgesi) ----
 // Kaba yapı: iş programındaki döküm tarihleri (gecikenler bugünden itibaren kaydırılır). A Blok için programda tarih yok:
 // B Blok'un kat ritmi 12 ay ileri kaydırılarak tahmin edilir. Öncelik: önce kaba yapı (yükselen katlar), sonra cephe, sonra duvar ve ince işler.
 const KV_DAY = 864e5;
-const KV_FC_LEG = [['#CFC8BD', 'Yapılmış Kısım'], ['#FF6A13', 'Dökümü Devam Eden'], ['rgba(220,223,227,.35)', 'Henüz Yapılmamış (Şeffaf)', '1px dashed #9AA3AD'], ['#7FA6C6', 'Cephe Kaplaması']];
+const KV_FC_LEG = [['#CFC8BD', 'Yapılmış Kısım'], ['#FF6A13', 'Dökümü Devam Eden'], ['rgba(220,223,227,.35)', 'Henüz Yapılmamış (Şeffaf)', '1px dashed #9AA3AD'], ['#EE8A3A', 'Cephe Kaplaması']];
 const KV_NOW_LEG = [['#2FA866', 'Tamamlandı'], ['#FF6A13', 'Çalışma Var'], ['#DB3333', 'Gecikmede (Planlanan)'], ['#DCDFE3', 'Başlanmadı', '1px solid #B9BFC6'], ['#2978D6', 'Seçili']];
 function kvSched(st, area, plan, today) {
   const P = {};
