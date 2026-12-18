@@ -1,6 +1,8 @@
 /* Haftalık rapor sayfaları için küçük çalıştırıcı: <x-dc> şablonu + text/x-dc betiği */
 (function () {
   'use strict';
+  // Akyapı'nın raporu kendi projesine taşındı: eski /td/ linkleri oraya gider ('td' sahibin ana tasarımıdır)
+  if (/^\/td(\/|$)/.test(location.pathname) && /\.github\.io$/i.test(location.hostname)) { location.replace(location.pathname.replace(/^\/td(\/|$)/, '/akyapidudullurapor/') + location.search + location.hash); return; }
   var st = document.createElement('style');
   st.textContent = 'x-dc{display:none!important}';
   document.head.appendChild(st);
