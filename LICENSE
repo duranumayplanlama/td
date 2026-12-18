@@ -1,10 +1,15 @@
 Telif Hakkı (c) 2026 duranumayplanlama. Tüm hakları saklıdır.
 
-Bu projedeki tasarım, kaynak kodu, görseller, 3B modeller ve diğer tüm içerik
-duranumayplanlama'nın mülkiyetindedir. Sahibinin yazılı izni olmadan, kısmen
-veya tamamen kopyalanamaz, çoğaltılamaz, değiştirilemez, başka bir adreste
-yayınlanamaz, dağıtılamaz veya ticari ya da ticari olmayan herhangi bir amaçla
-kullanılamaz.
+Raporun tasarımı ve yazılımı ile mimari 3D model üzerine geliştirilen 4D inşaat
+ilerleme simülasyonu, 5D (maliyet / nakit akışı) modellemesi, iksa simülasyonu
+ve ilerleme görselleştirmeleri duranumayplanlama'ya aittir. Bunlar, sahibinin
+yazılı izni olmadan kısmen veya tamamen kopyalanamaz, çoğaltılamaz,
+değiştirilemez, başka bir adreste yayınlanamaz, dağıtılamaz veya ticari ya da
+ticari olmayan herhangi bir amaçla kullanılamaz.
+
+Binanın mimari tasarımı ve 3D mimari modeli proje tasarım firmasına; proje
+verileri, saha fotoğrafları ve firma tarafından sağlanan görseller ilgili hak
+sahiplerine aittir. Bu lisans bunlar üzerinde herhangi bir hak iddiası içermez.
 
 Bu deponun GitHub üzerinde herkese açık olması veya "fork" edilebilmesi,
 yukarıdaki haklardan herhangi birinin devredildiği ya da lisanslandığı
@@ -14,11 +19,18 @@ anlamına gelmez.
 
 Copyright (c) 2026 duranumayplanlama. All rights reserved.
 
-The design, source code, images, 3D models and all other content in this
-repository are the property of duranumayplanlama. No part of it may be copied,
-reproduced, modified, republished at another address, distributed or used for
-any commercial or non-commercial purpose without the prior written permission
-of the owner.
+The report design and software, and the 4D construction progress simulation,
+5D (cost / cash flow) modelling, shoring simulation and progress
+visualisations developed on top of the architectural 3D model, are the
+property of duranumayplanlama. No part of them may be copied, reproduced,
+modified, republished at another address, distributed or used for any
+commercial or non-commercial purpose without the prior written permission of
+the owner.
+
+The architectural design of the building and its architectural 3D model belong
+to the project design firm; project data, site photographs and images supplied
+by the company belong to their respective owners. This licence makes no claim
+over them.
 
 The public visibility of this repository on GitHub, or the ability to fork it,
 does not grant or license any of the rights above.

@@ -364,7 +364,7 @@
   function copyNote() {
     if (document.getElementById('dc-copy')) return;
     var c = document.createElement('div'); c.id = 'dc-copy';
-    c.textContent = '\u00A9 2026 duranumayplanlama \u00B7 T\u00FCm haklar\u0131 sakl\u0131d\u0131r';
+    c.textContent = 'Rapor Tasar\u0131m\u0131 ve 4D&5D Modelleme \u00A9 2026 duranumayplanlama \u00B7 T\u00FCm haklar\u0131 sakl\u0131d\u0131r';
     c.style.cssText = 'position:fixed;right:10px;bottom:6px;z-index:2147483000;pointer-events:none;font:500 10px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.02em;color:rgba(255,255,255,.92);background:rgba(20,28,38,.42);padding:2px 8px;border-radius:999px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)';
     document.body.appendChild(c);
   }
