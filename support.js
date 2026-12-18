@@ -4,6 +4,13 @@
   var st = document.createElement('style');
   st.textContent = 'x-dc{display:none!important}';
   document.head.appendChild(st);
+  var _q = (function (s, x) { for (var i = 0; i < s.length; i++) x = (Math.imul(x, 31) + s.charCodeAt(i)) >>> 0; return x; })(String(location.hostname).toLowerCase(), 7);
+  var _w = ((_q ^ 0x5a17c3e9) >>> 0) === 1951810437;
+  function _nx() {
+    try { window.stop(); } catch (e) {}
+    var d = document.documentElement; d.innerHTML = '<head><meta charset="utf-8"><title>Yetkisiz</title></head><body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#0E1622;color:#E8EEF5;font:600 18px system-ui,sans-serif;text-align:center;padding:24px">Bu rapor yalnızca yetkili adreste görüntülenebilir.</body>';
+  }
+  if (!_w) { _nx(); return; }
 
   // ---------- DCLogic ----------
   function DCLogic(props) { this.props = props || {}; this.state = {}; }
@@ -335,5 +342,5 @@
     window.addEventListener('pagehide', function () { if (typeof inst.componentWillUnmount === 'function') try { inst.componentWillUnmount(); } catch (e) {} });
   }
   var domReady = new Promise(function (r) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', r); else r(); });
-  Promise.all([domReady, storeReady]).then(boot);
+  Promise.all([domReady, storeReady]).then(function () { if (_q !== 776044652) return _nx(); boot(); });
 })();
