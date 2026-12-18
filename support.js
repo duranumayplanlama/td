@@ -137,7 +137,7 @@
       if (o[n] === val && el.hasAttribute(n) === (val !== false && val !== null && val !== undefined)) continue;
       if (val === false || val === null || val === undefined) { if (/^aria-/.test(ln) && val === false) el.setAttribute(n, 'false'); else el.removeAttribute(n); }
       else if (val === true) el.setAttribute(n, /^aria-/.test(ln) ? 'true' : '');
-      else { var sv2 = String(val); if (n === 'src' && window.__ghDraftImg && /^assets\/saha\//.test(sv2)) window.__ghDraftImg(el, sv2); el.setAttribute(n, sv2); }
+      else { var sv2 = String(val); if (n === 'src' && /^assets\/saha\//.test(sv2)) { if (window.__ghDraftImg) window.__ghDraftImg(el, sv2); if (window.__dcDataBase) sv2 = window.__dcDataBase + sv2; } el.setAttribute(n, sv2); }
     }
     for (var m in o) if (!(m in p) && m.slice(0, 2).toLowerCase() !== 'on' && m !== 'ref') el.removeAttribute(m);
   }
@@ -195,7 +195,10 @@
   var VIEWER = !!m && !(function () { try { return _get.call(LS, 'gh_token') || _get.call(LS, 'dc_edit'); } catch (e) { return false; } })();
   window.__dcViewer = VIEWER; // görüntüleme modunda 4D'de döşeme seçimi kapalı
   if (VIEWER) { var vs = document.createElement('style'); vs.textContent = 'label:has(input[type=file]){display:none!important}'; document.head.appendChild(vs); }
-  var REPO = m ? (CF ? { owner: 'duranumayplanlama', name: 'td' } : { owner: m[1], name: (location.pathname.split('/')[1] || '') }) : null;
+  // Tasarım 'td' projesinde, rapor verisi ayrı 'akyapirapor' projesinde: veri anahtarı tasarıma yazamaz
+  var REPO = m ? { owner: CF ? 'duranumayplanlama' : m[1], name: 'akyapirapor' } : null;
+  var DATA_BASE = REPO ? 'https://' + REPO.owner.toLowerCase() + '.github.io/' + REPO.name + '/' : '';
+  window.__dcDataBase = DATA_BASE;
   function token() { try { return _get.call(LS, 'gh_token') || ''; } catch (e) { return ''; } }
   P.getItem = function (k) { if (this === LS && SHARED.test(k) && Object.prototype.hasOwnProperty.call(STORE, k)) return STORE[k]; return _get.call(this, k); };
   P.setItem = function (k, v) {
@@ -211,7 +214,7 @@
   // yaptığı her kayıt taslağa gider ve "Raporu Güncelle" düğmesine basana kadar yayına çıkmaz.
   var DRAFT = 'taslak', LIVE = 'main';
   var OWNER = !!REPO && !!token();
-  function pagesStore() { return fetch('data/store.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); }
+  function pagesStore() { return fetch(DATA_BASE + 'data/store.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); }
   storeReady = (OWNER
     ? api('data/store.json?ref=' + DRAFT + '&t=' + Date.now(), { cache: 'no-store', headers: { 'Accept': 'application/vnd.github.raw+json' } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(pagesStore)
     : pagesStore()).then(function (j) { if (j && typeof j === 'object') STORE = j; });
