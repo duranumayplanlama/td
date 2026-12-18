@@ -186,7 +186,7 @@
   var EDIT = /^(addRow|delRow|onStart|onStartBlur|r\.ch\w*|r\.ch\.\w+|r\.ps\w*|r\.ps\.\w+|r\.paste\w*|r\.bl\w*|r\.kd\w*|r\.key\w*|r\.fo\w*|r\.toggle|o\.pick|P\.(add|del)|M\.(add|del)|m\.on\w+|paint\w+|clearSel|clearAll|onFile|acUp|dxUp|onUp|rfUp)$/;
   var HIDE = /^(addRow|delRow|P\.(add|del)|M\.(add|del))$/;
   var _get = P.getItem, _set = P.setItem, _rem = P.removeItem;
-  var STORE = {}, storeReady = null, dirty = false, saveT = null;
+  var STORE = {}, CHG = {}, fromDraft = false, storeReady = null, dirty = false, saveT = null;
   var lastGesture = 0;
   ['change', 'input', 'click', 'keydown', 'paste', 'drop'].forEach(function (ev) { window.addEventListener(ev, function (e) { if (e.isTrusted) lastGesture = Date.now(); }, true); });
   var m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);
@@ -205,20 +205,20 @@
   P.getItem = function (k) { if (this === LS && SHARED.test(k) && Object.prototype.hasOwnProperty.call(STORE, k)) return STORE[k]; return _get.call(this, k); };
   P.setItem = function (k, v) {
     if (this === LS && SHARED.test(k)) {
-      v = String(v); var ch = STORE[k] !== v; STORE[k] = v;
+      v = String(v); var ch = STORE[k] !== v; STORE[k] = v; if (ch) CHG[k] = 1;
       // anahtar varsa kaydet; yoksa yalnızca kullanıcı az önce bir şey yaptıysa (dosya seçme, tıklama, yazma) anahtar sor
       if (ch && REPO && (token() || Date.now() - lastGesture < 20000)) { dirty = true; clearTimeout(saveT); saveT = setTimeout(saveStore, 1500); }
     }
     try { return _set.call(this, k, v); } catch (e) {}
   };
-  P.removeItem = function (k) { if (this === LS && SHARED.test(k) && k in STORE) { delete STORE[k]; if (token()) { dirty = true; clearTimeout(saveT); saveT = setTimeout(saveStore, 1500); } } return _rem.call(this, k); };
+  P.removeItem = function (k) { if (this === LS && SHARED.test(k) && k in STORE) { delete STORE[k]; CHG[k] = 1; if (token()) { dirty = true; clearTimeout(saveT); saveT = setTimeout(saveStore, 1500); } } return _rem.call(this, k); };
   // Yayın düzeni: herkes 'main' dalındaki (yayındaki) veriyi görür. Anahtarı olan sahip ise 'taslak' dalında çalışır;
   // yaptığı her kayıt taslağa gider ve "Raporu Güncelle" düğmesine basana kadar yayına çıkmaz.
   var DRAFT = 'taslak', LIVE = 'main';
   var OWNER = !!REPO && !!token();
   function pagesStore() { return fetch(DATA_BASE + 'data/store.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); }
   storeReady = (OWNER
-    ? api('data/store.json?ref=' + DRAFT + '&t=' + Date.now(), { cache: 'no-store', headers: { 'Accept': 'application/vnd.github.raw+json' } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).catch(pagesStore)
+    ? api('data/store.json?ref=' + DRAFT + '&t=' + Date.now(), { cache: 'no-store', headers: { 'Accept': 'application/vnd.github.raw+json' } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { fromDraft = true; return j; }).catch(pagesStore)
     : pagesStore()).then(function (j) { if (j && typeof j === 'object') STORE = j; });
 
   function b64(str) { return btoa(unescape(encodeURIComponent(str))); }
@@ -240,10 +240,23 @@
       return r.json();
     });
   }
+  // Sayfa taslaktan değil yayındaki veriden açıldıysa (anahtar sonradan girildi ya da taslak okunamadı) taslağın üzerine körü körüne yazma:
+  // önce taslağı oku, sadece bu oturumda değişen alanları onun üzerine koy; taslaktaki yayınlanmamış veriler korunur.
+  function writeStore() {
+    if (fromDraft) return putFile('data/store.json', b64(JSON.stringify(STORE)), 'Rapor verisi güncellendi');
+    var go = token() ? Promise.resolve() : askToken();
+    return go.then(function () { return api('data/store.json?ref=' + DRAFT + '&t=' + Date.now(), { cache: 'no-store', headers: { 'Accept': 'application/vnd.github.raw+json' } }); })
+      .then(function (r) { if (!r.ok) throw new Error('taslak okunamadı (' + r.status + ')'); return r.json(); })
+      .then(function (base) {
+        Object.keys(CHG).forEach(function (k) { if (Object.prototype.hasOwnProperty.call(STORE, k)) base[k] = STORE[k]; else delete base[k]; });
+        STORE = base; fromDraft = true;
+        return putFile('data/store.json', b64(JSON.stringify(STORE)), 'Rapor verisi güncellendi');
+      });
+  }
   function saveStore() {
     if (!dirty) return; dirty = false;
     toast('Kaydediliyor…', '#5A6572');
-    putFile('data/store.json', b64(JSON.stringify(STORE)), 'Rapor verisi güncellendi').then(function () { toast('Taslağa kaydedildi · Yayınlamak için "Raporu Güncelle"', '#2FA866'); }, function (e) { dirty = true; toast(e && /girilmedi/.test(e.message) ? 'Kaydedilmedi · Değişiklik sadece bu bilgisayarda görünür' : 'Kaydedilemedi: ' + e.message, '#C9302C'); });
+    writeStore().then(function () { toast('Taslağa kaydedildi · Yayınlamak için "Raporu Güncelle"', '#2FA866'); }, function (e) { dirty = true; toast(e && /girilmedi/.test(e.message) ? 'Kaydedilmedi · Değişiklik sadece bu bilgisayarda görünür' : 'Kaydedilemedi: ' + e.message, '#C9302C'); });
   }
   window.ghEnabled = function () { return !!REPO; };
   // taslakta olup henüz yayınlanmamış saha fotoğrafı: sitede yoksa sahibin anahtarıyla taslaktan çekilir (gizli projede de çalışır)
@@ -259,7 +272,7 @@
     if (pubBusy) return; pubBusy = true; pubBtn.textContent = 'Güncelleniyor…'; pubBtn.style.opacity = '.75';
     var finish = function () { pubBusy = false; pubBtn.textContent = 'Raporu Güncelle'; pubBtn.style.opacity = '1'; };
     // önce bekleyen kayıt varsa taslağa yaz, sonra taslağı yayına al
-    var pending = dirty ? new Promise(function (res) { clearTimeout(saveT); dirty = false; putFile('data/store.json', b64(JSON.stringify(STORE)), 'Rapor verisi güncellendi').then(res, res); }) : Promise.resolve();
+    var pending = dirty ? new Promise(function (res) { clearTimeout(saveT); dirty = false; writeStore().then(res, res); }) : Promise.resolve();
     pending.then(function () { return gh('/merges', { method: 'POST', body: JSON.stringify({ base: LIVE, head: DRAFT, commit_message: 'Rapor yayınlandı' }) }); }).then(function (r) {
       if (r.status === 204) { toast('Rapor zaten güncel · Yayınlanacak yeni değişiklik yok', '#5A6572'); }
       else if (r.status === 201) { toast('Rapor güncellendi · Yaklaşık 1 dakika içinde linkte herkese yansır', '#2FA866'); }
