@@ -199,7 +199,9 @@
   if (VIEWER) { var vs = document.createElement('style'); vs.textContent = 'label:has(input[type=file]){display:none!important}'; document.head.appendChild(vs); }
   // Tasarım 'td' projesinde, rapor verisi ayrı 'akyapirapor' projesinde: veri anahtarı tasarıma yazamaz
   var REPO = m ? { owner: CF ? 'duranumayplanlama' : m[1], name: 'akyapirapor' } : null;
-  var DATA_BASE = REPO ? 'https://' + REPO.owner.toLowerCase() + '.github.io/' + REPO.name + '/' : '';
+  // veri projesi web sayfası olarak yayınlanmaz; dosyalar GitHub'ın ham adresinden (yalnız düz metin/resim) okunur
+  var DATA_BASE = REPO ? 'https://raw.githubusercontent.com/' + REPO.owner + '/' + REPO.name + '/' + 'main/' : '';
+  var DATA_OLD = REPO ? 'https://' + REPO.owner.toLowerCase() + '.github.io/' + REPO.name + '/' : '';
   window.__dcDataBase = DATA_BASE;
   function token() { try { return _get.call(LS, 'gh_token') || ''; } catch (e) { return ''; } }
   P.getItem = function (k) { if (this === LS && SHARED.test(k) && Object.prototype.hasOwnProperty.call(STORE, k)) return STORE[k]; return _get.call(this, k); };
@@ -216,7 +218,10 @@
   // yaptığı her kayıt taslağa gider ve "Raporu Güncelle" düğmesine basana kadar yayına çıkmaz.
   var DRAFT = 'taslak', LIVE = 'main';
   var OWNER = !!REPO && !!token();
-  function pagesStore() { return fetch(DATA_BASE + 'data/store.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }); }
+  function pagesStore() {
+    var get = function (b) { return fetch(b + 'data/store.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
+    return get(DATA_BASE).catch(function () { return get(DATA_OLD); }).catch(function () { return {}; });
+  }
   storeReady = (OWNER
     ? api('data/store.json?ref=' + DRAFT + '&t=' + Date.now(), { cache: 'no-store', headers: { 'Accept': 'application/vnd.github.raw+json' } }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { fromDraft = true; return j; }).catch(pagesStore)
     : pagesStore()).then(function (j) { if (j && typeof j === 'object') STORE = j; });
